@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>午前零時の密室</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10131b;color:#e8e5dc;
+ font-family:"Yu Gothic",Meiryo,sans-serif;line-height:1.8
+}
+header{
+ text-align:center;padding:55px 15px 35px;
+ background:linear-gradient(180deg,#25212a,#10131b);
+ border-bottom:1px solid #806b4d
+}
+header small{color:#c4a879;letter-spacing:5px}
+h1{font-size:clamp(30px,6vw,48px);letter-spacing:4px;margin:10px}
+.subtitle{color:#b9b1a2}
+nav{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:7px;
+ padding:12px;background:#191d28;position:sticky;top:0;z-index:5
+}
+button{
+ cursor:pointer;border:1px solid #766347;background:#252a36;
+ color:#e8e5dc;padding:10px 14px;border-radius:5px;
+ font-size:14px
+}
+button:hover,button.active{background:#806b4d;color:white}
+main{max-width:950px;margin:auto;padding:24px 16px 65px}
+section{display:none}
+section.active{display:block}
+h2{color:#d4b783;border-bottom:1px solid #594b38;padding-bottom:10px}
+h3{color:#d8c7a5}
+.card{
+ background:#1b202b;border:1px solid #343947;
+ border-radius:9px;padding:17px;margin:14px 0
+}
+.character{display:flex;gap:15px;align-items:flex-start}
+.portrait{
+ width:70px;height:70px;flex-shrink:0;border-radius:8px;
+ display:grid;place-items:center;font-size:34px;
+ background:linear-gradient(145deg,#66513d,#252a36);
+ border:1px solid #9a8059
+}
+.tag{
+ display:inline-block;color:#d9bc86;border:1px solid #806b4d;
+ padding:1px 8px;border-radius:4px;font-size:12px
+}
+.muted{color:#aaa69d}
+.choice{
+ display:block;width:100%;text-align:left;margin:8px 0;
+ padding:12px;background:#222836;border:1px solid #454b58;
+ border-radius:5px;color:#eee
+}
+.choice.selected{border:2px solid #d4b783;background:#3a342b}
+.feedback{
+ padding:13px;margin-top:12px;border-left:3px solid #c5a36d;
+ background:#292a2c;border-radius:3px
+}
+.progress{height:7px;background:#333;border-radius:9px;overflow:hidden;margin:15px 0}
+.progress div{height:100%;background:#c5a36d;width:0%;transition:.3s}
+.primary{background:#806b4d;margin-top:12px}
+footer{text-align:center;color:#777;padding:25px;border-top:1px solid #343947}
+</style>
+</head>
+<body>
+
+<header>
+ <small>THE MIDNIGHT MYSTERY</small>
+ <h1>午前零時の密室</h1>
+ <div class="subtitle">雨の洋館に隠された、ひとつの真実。</div>
+</header>
+
+<nav>
+ <button class="active" onclick="showPage('intro',this)">事件概要</button>
+ <button onclick="showPage('suspects',this)">容疑者・証言</button>
+ <button onclick="showPage('evidence',this)">証拠品</button>
+ <button onclick="showPage('investigation',this)">証言と証拠の照合</button>
+ <button onclick="showPage('timeline',this)">時系列</button>
+ <button onclick="showPage('deduction',this)">最終推理</button>
+</nav>
+
+<main>
+
+<section id="intro" class="active">
+ <h2>事件概要</h2>
+ <div class="card">
+  <div style="font-size:55px;text-align:center">🏚️ 🌧️ 🕯️</div>
+  <h3>山奥の洋館で起きた殺人事件</h3>
+  激しい雨が降る夜。山奥に建つ古い洋館で、館の主人・佐伯宗一郎が書斎で死亡しているのが発見された。
+  <p>書斎の扉は内側から施錠され、窓も閉じられていた。一見、完全な密室だった。</p>
+  <p>館にいた人物は五人。あなたは探偵として事件の真相を解き明かす。</p>
+ </div>
+ <div class="card">
+  <h3>捜査の進め方</h3>
+  <ol>
+   <li>五人の証言を確認する。</li>
+   <li>八つの証拠品を調べる。</li>
+   <li>自分で証言と証拠品を選んで照合する。</li>
+   <li>矛盾を推理ノートに記録する。</li>
+   <li>最後に犯人・方法・動機を指摘する。</li>
+  </ol>
+ </div>
+ <button class="primary" onclick="go('suspects')">捜査を開始する →</button>
+</section>
+
+<section id="suspects">
+ <h2>容疑者と証言</h2>
+ <p>証言を読んで、気になるものを選択してください。</p>
+ <div id="testimonyList"></div>
+</section>
+
+<section id="evidence">
+ <h2>証拠品の調査</h2>
+ <p>証拠品の内容を確認し、照合したいものを選択してください。</p>
+ <div id="evidenceList"></div>
+</section>
+
+<section id="investigation">
+ <h2>証言と証拠品の照合</h2>
+ <div class="card">
+  <h3>選択した証言</h3>
+  <div id="selectedTestimony" class="feedback">まだ選択されていません。</div>
+  <h3>選択した証拠品</h3>
+  <div id="selectedEvidence" class="feedback">まだ選択されていません。</div>
+  <button class="primary" onclick="compareSelected()">この2つを照合する</button>
+  <div id="comparisonResult"></div>
+ </div>
+ <div class="card">
+  <h3>📝 推理ノート</h3>
+  <p>自分で発見した矛盾がここに記録されます。</p>
+  <div id="notebook">まだ矛盾は発見されていません。</div>
+  <p id="discoveryCount" class="muted">発見した矛盾：0 / 2</p>
+ </div>
+</section>
+
+<section id="timeline">
+ <h2>事件の時系列</h2>
+ <div class="card">
+  <p>🕙 <b>22:00</b>　新堂は館を出たと証言。</p>
+  <p>🕙 <b>22:12</b>　書斎の時計が停止。</p>
+  <p>🕥 <b>22:30</b>　水瀬が書斎を訪問したと証言。</p>
+  <p>🕚 <b>23:05</b>　新堂の車が車庫にあることを確認。</p>
+  <p>🕦 <b>22:40〜23:20</b>　推定死亡時刻。</p>
+ </div>
+ <div class="card">
+  <h3>考えるべきこと</h3>
+  <p>・水瀬が見た佐伯は本当に生きていたのか？</p>
+  <p>・時計の停止時刻は死亡時刻なのか？</p>
+  <p>・密室を作った秘密の通路はどう使われたのか？</p>
+ </div>
+</section>
+
+<section id="deduction">
+ <h2>最終推理</h2>
+ <p>これまでの捜査をもとに、事件の真相を推理してください。</p>
+ <div class="card">
+  <h3>Q1. 犯人は誰か？</h3>
+  <div id="q1"></div>
+ </div>
+ <div class="card">
+  <h3>Q2. 犯行方法は？</h3>
+  <div id="q2"></div>
+ </div>
+ <div class="card">
+  <h3>Q3. 犯行の動機は？</h3>
+  <div id="q3"></div>
+ </div>
+ <button class="primary" onclick="submitAnswer()">最終推理を確定する</button>
+ <div id="result"></div>
+</section>
+
+</main>
+<footer>午前零時の密室 — THE MIDNIGHT MYSTERY</footer>
+
+<script>
+const testimonies=[
+ ["K1","黒田 蓮司","料理人","私はずっと厨房にいました。夕食の片付けをしていたんです。"],
+ ["K2","黒田 蓮司","料理人","旦那様に紅茶をお出ししたのは、私ではありません。"],
+ ["A1","水瀬 葵","秘書","私は22時30分ごろ、書斎を訪れました。"],
+ ["A2","水瀬 葵","秘書","そのとき、旦那様は机に向かっていらっしゃいました。"],
+ ["R1","神崎 玲","甥","叔父とは遺産のことで口論しました。でも、殺す理由なんてありません。"],
+ ["R2","神崎 玲","甥","事件の時間は、自室にいました。"],
+ ["Y1","白石 由衣","メイド","私は廊下の掃除をしていました。"],
+ ["Y2","白石 由衣","メイド","書斎の絵画が少しずれていることには気づいていました。"],
+ ["D1","新堂 修一","主治医","私は22時に館を出ました。その後は戻っていません。"],
+ ["D2","新堂 修一","主治医","佐伯さんの紅茶には触れていません。"]
+];
+
+const evidence=[
+ ["①","停止した時計","書斎の時計は22時12分で止まっていた。"],
+ ["②","書斎の鍵","書斎の鍵は室内の机の上に置かれていた。"],
+ ["③","紅茶のカップ","紅茶から毒物反応が検出された。また、カップには白衣に使われる青い糸が付着していた。"],
+ ["④","秘書の手帳","水瀬は22時30分に書斎を訪問したと記録していた。しかし、佐伯が生きていた証拠はない。"],
+ ["⑤","解剖記録","死亡推定時刻は22時40分から23時20分。死因は毒物による中毒だった。"],
+ ["⑥","車庫の記録","23時05分、新堂の車がまだ車庫にあった。"],
+ ["⑦","秘密の通路","書斎の絵画の裏に秘密の通路が見つかった。通路には新しい足跡が残っていた。"],
+ ["⑧","研究資料","佐伯は新堂による研究記録の改ざんを告発しようとしていた。"]
+];
+
+let selectedTestimony=null;
+let selectedEvidence=null;
+let discovered=[];
+let answers=[null,null,null];
+
+function showPage(id,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function go(id){
+ const buttons=[...document.querySelectorAll("nav button")];
+ const index=["intro","suspects","evidence","investigation","timeline","deduction"].indexOf(id);
+ showPage(id,buttons[index]);
+}
+
+function renderTestimonies(){
+ document.getElementById("testimonyList").innerHTML=testimonies.map((t,i)=>`
+  <div class="card">
+   <span class="tag">${t[1]} / ${t[2]}</span>
+   <p>${t[3]}</p>
+   <button class="choice ${selectedTestimony===i?'selected':''}"
+    onclick="selectTestimony(${i})">
+    ${selectedTestimony===i?'✓ 選択中':'この証言を選択する'}
+   </button>
+  </div>
+ `).join("");
+}
+
+function renderEvidence(){
+ document.getElementById("evidenceList").innerHTML=evidence.map((e,i)=>`
+  <div class="card">
+   <span class="tag">証拠品 ${e[0]}</span>
+   <h3>${e[1]}</h3>
+   <p>${e[2]}</p>
+   <button class="choice ${selectedEvidence===i?'selected':''}"
+    onclick="selectEvidence(${i})">
+    ${selectedEvidence===i?'✓ 選択中':'この証拠品を選択する'}
+   </button>
+  </div>
+ `).join("");
+}
+
+function selectTestimony(i){
+ selectedTestimony=i;
+ const t=testimonies[i];
+ document.getElementById("selectedTestimony").textContent=
+ t[1]+'「'+t[3]+'」';
+ document.getElementById("comparisonResult").innerHTML="";
+ renderTestimonies();
+}
+
+function selectEvidence(i){
+ selectedEvidence=i;
+ const e=evidence[i];
+ document.getElementById("selectedEvidence").textContent=
+ e[0]+' '+e[1]+'：'+e[2];
+ document.getElementById("comparisonResult").innerHTML="";
+ renderEvidence();
+}
+
+function compareSelected(){
+ const result=document.getElementById("comparisonResult");
+
+ if(selectedTestimony===null||selectedEvidence===null){
+  result.innerHTML='<div class="feedback">証言と証拠品をそれぞれ1つ選んでください。</div>';
+  return;
+ }
+
+ const t=testimonies[selectedTestimony];
+ const e=evidence[selectedEvidence];
+ let correct=false;
+ let message="この組み合わせでは、明確な矛盾は確認できない。ほかの証言や証拠品も調べてみよう。";
+ let key="";
+
+ if(t[0]==="D1"&&e[0]==="⑥"){
+  correct=true;
+  key="D1-⑥";
+  message="正解！新堂は22時に館を出て戻っていないと証言した。しかし、23時05分にも新堂の車が車庫にあった。証言と記録が食い違っている！";
+ }
+ else if(t[0]==="D2"&&e[0]==="③"){
+  correct=true;
+  key="D2-③";
+  message="正解！新堂は紅茶に触れていないと証言した。しかし、カップには白衣に使われる青い糸が付着していた。証言に疑いが生じる！";
+ }
+
+ if(correct&&!discovered.includes(key)){
+  discovered.push(key);
+  renderNotebook();
+ }
+ result.innerHTML='<div class="feedback">'+message+'</div>';
+}
+
+function renderNotebook(){
+ const names={
+  "D1-⑥":"新堂の退館証言と車庫の記録",
+  "D2-③":"新堂の紅茶に関する証言とカップの青い糸"
+ };
+ document.getElementById("notebook").innerHTML=discovered.length?
+ discovered.map((x,i)=>`<p>🔎 矛盾 ${i+1}：${names[x]}</p>`).join("")
+ :"まだ矛盾は発見されていません。";
+ document.getElementById("discoveryCount").textContent=
+ "発見した矛盾："+discovered.length+" / 2";
+}
+
+const questions=[
+ {id:"q1",items:["黒田 蓮司","水瀬 葵","神崎 玲","白石 由衣","新堂 修一"],correct:4},
+ {id:"q2",items:["毒を混ぜた紅茶を飲ませた","窒息させた","刃物で刺した","転落させた"],correct:0},
+ {id:"q3",items:["遺産を手に入れるため","研究記録の改ざんを隠すため","復讐のため","秘密を守るため"],correct:1}
+];
+
+questions.forEach((q,qi)=>{
+ document.getElementById(q.id).innerHTML=q.items.map((a,i)=>`
+  <button class="choice" onclick="chooseAnswer(${qi},${i},this)">${a}</button>
+ `).join("");
+});
+
+function chooseAnswer(q,a,el){
+ answers[q]=a;
+ el.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("selected"));
+ el.classList.add("selected");
+}
+
+function submitAnswer(){
+ const result=document.getElementById("result");
+ if(answers.some(a=>a===null)){
+  result.innerHTML='<div class="feedback">すべての質問に回答してください。</div>';
+  return;
+ }
+ const correct=answers.every((a,i)=>a===questions[i].correct);
+ if(correct){
+  result.innerHTML=`
+   <div class="card">
+    <h2>🎉 真相解明</h2>
+    <p>おめでとう。あなたは事件の真相にたどり着いた。</p>
+    <h3>犯人：新堂 修一</h3>
+    <p>新堂は毒を紅茶に混ぜ、佐伯を殺害した。</p>
+    <p>佐伯は新堂による研究記録の改ざんを告発しようとしていた。新堂はその秘密が明るみに出ることを恐れ、犯行に及んだのだ。</p>
+    <p>車庫の記録と紅茶の青い糸が、新堂の証言の嘘を暴いた。</p>
+    <h2 style="text-align:center">CASE CLOSED</h2>
+   </div>`;
+ }else{
+  result.innerHTML='<div class="feedback">まだ真相には届いていない。証言と証拠品をもう一度確認しよう。</div>';
+ }
+}
+
+renderTestimonies();
+renderEvidence();
+</script>
+</body>
+</html>
